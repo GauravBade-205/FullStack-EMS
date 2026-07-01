@@ -1,10 +1,11 @@
 import React from 'react'
 import { Outlet } from 'react-router-dom';
+import Sidebar from '../components/Sidebar';
 
 const Layout = () => {
   return (
     <div className="flex h-screen bg-lighter-to-br from-slider-50 via-white to-idigo-50/30">
-      <p>Sidebar</p>
+      <Sidebar />
       <main className="flex-1 overflow-y-auto">
         <div className="p-4 pt-16 sm:p-6 lg:p-8 max-w-400 mx-auto">
           <Outlet/>
