@@ -56,13 +56,14 @@ export const createLeave = async (req, res) => {
 // Get leave
 // GET/ api/leaves
 export const getLeave = async (req, res) => {
+  console.log("GET LEAVE API CALLED");
   try{
     const session = req.session;
     const isAdmin = session.role === "ADMIN";
     if(isAdmin){
       const status = req.query.status;
       const where = status ? {status} : {};
-      const leaves = (await LeaveApplication.find(where).populate("employeeId")).sort({ createdAt: -1 });
+      const leaves = await LeaveApplication.find(where).populate("employeeId").sort({ createdAt: -1 });
       const data = leaves.map((l)=>{
         const obj = l.toObject();
         return{
@@ -87,6 +88,7 @@ export const getLeave = async (req, res) => {
       })
     }
   } catch (error){
+    console.error("Get leave error:", error);
     return res.status(500).json({error: "Failed"});
   }
 }

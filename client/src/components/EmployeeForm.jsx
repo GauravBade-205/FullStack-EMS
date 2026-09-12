@@ -2,14 +2,34 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DEPARTMENTS } from "../assets/assets";
 import { Loader2Icon } from "lucide-react";
+import api from "../api/axios";
+import toast from "react-hot-toast";
 
 
 const EmployeeForm = ({initialData, onSuccess, onCancel}) => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const isEditMode = !!initialData;
+
   const handleSubmit = async (e)=>{
     e.preventDefault()
+    setLoading(true)
+    const formData = new FormData(e.currentTarget);
+    if(isEditMode){
+      const pwd = formData.get("password")
+      if(!pwd) formData.delete("password")
+    }
+    
+    try {
+      const url = isEditMode ? `/employees/${initialData.id}` : "/employees"
+      const method = isEditMode ? "put" : "post";
+      await api[method](url, formData)
+      onSuccess ? onSuccess() : navigate("/employees")
+    } catch (error){
+      toast.error(error.response?.data?.error || err.message);
+    }finally{
+      setLoading(false);
+    }
   }
 
   return (
@@ -44,12 +64,12 @@ const EmployeeForm = ({initialData, onSuccess, onCancel}) => {
       </div>
 
       {/* Employment Details */}
-      <div className="card p-5 sm;p-6">
+      <div className="card p-5 sm:p-6">
         <h3 className="text-base font-medium text-slate-900 mb-6 pb-4 border-b border-slate-100">Employment Details</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm text-slate-700">
           <div>
             <label className="block mb-2">Department</label>
-            <select name="department" defaultValue={initialData?. department || ""}>
+            <select name="department" defaultValue={initialData?.department || ""}>
               <option value="">Select Department</option>
               {DEPARTMENTS.map((deptName)=>(
                 <option key={deptName} value={deptName}>
@@ -64,7 +84,7 @@ const EmployeeForm = ({initialData, onSuccess, onCancel}) => {
           </div>
           <div>
             <label className="block mb-2">Basic Salary</label>
-            <input type="number" name="basicSalary" required min="0" step="0.01" defaultValue={initialData?.basicSalar || 0}/>
+            <input type="number" name="basicSalary" required min="0" step="0.01" defaultValue={initialData?.basicSalary || 0}/>
           </div>
           <div>
             <label className="block mb-2">Allowances</label>
@@ -77,7 +97,7 @@ const EmployeeForm = ({initialData, onSuccess, onCancel}) => {
           {isEditMode && (
             <div>
             <label className="block mb-2">Status</label>
-            <select name="employmentStatus" defaultValue={initialData?.emploementStatus}>
+            <select name="employmentStatus" defaultValue={initialData?.employmentStatus}>
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive</option>
             </select>
